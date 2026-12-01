@@ -1,0 +1,21 @@
+﻿{
+  "genero": "Female",
+  "idoso": 0,
+  "tem_parceiro": "Yes",
+  "tem_dependentes": "No",
+  "meses_contrato": 2,
+  "servico_telefone": "Yes",
+  "linhas_multiplas": "No",
+  "servico_internet": "Fiber optic",
+  "seguranca_online": "No",
+  "backup_online": "No",
+  "protecao_dispositivo": "No",
+  "suporte_tecnico": "No",
+  "streaming_tv": "No",
+  "streaming_filmes": "No",
+  "tipo_contrato": "Month-to-month",
+  "fatura_digital": "Yes",
+  "metodo_pagamento": "Electronic check",
+  "valor_mensal": "texto_invalido",
+  "valor_total": 140.7
+}

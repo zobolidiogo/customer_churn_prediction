@@ -1,0 +1,21 @@
+﻿{
+  "genero": "Male",
+  "idoso": 0,
+  "tem_parceiro": "Yes",
+  "tem_dependentes": "Yes",
+  "meses_contrato": 60,
+  "servico_telefone": "Yes",
+  "linhas_multiplas": "Yes",
+  "servico_internet": "DSL",
+  "seguranca_online": "Yes",
+  "backup_online": "Yes",
+  "protecao_dispositivo": "Yes",
+  "suporte_tecnico": "Yes",
+  "streaming_tv": "No",
+  "streaming_filmes": "No",
+  "tipo_contrato": "Two year",
+  "fatura_digital": "No",
+  "metodo_pagamento": "Credit card (automatic)",
+  "valor_mensal": 65.0,
+  "valor_total": 3900.0
+}
