@@ -1,0 +1,35 @@
+{
+  "modelo": "Random Forest",
+  "validacao": {
+    "acuracia": 0.7516,
+    "f1": 0.6285,
+    "roc_auc": 0.8369
+  },
+  "teste": {
+    "acuracia": 0.7509,
+    "f1": 0.6238,
+    "roc_auc": 0.8397
+  },
+  "baseline_acuracia": 0.7346,
+  "colunas_entrada": [
+    "genero",
+    "idoso",
+    "tem_parceiro",
+    "tem_dependentes",
+    "meses_contrato",
+    "servico_telefone",
+    "linhas_multiplas",
+    "servico_internet",
+    "seguranca_online",
+    "backup_online",
+    "protecao_dispositivo",
+    "suporte_tecnico",
+    "streaming_tv",
+    "streaming_filmes",
+    "tipo_contrato",
+    "fatura_digital",
+    "metodo_pagamento",
+    "valor_mensal",
+    "valor_total"
+  ]
+}
