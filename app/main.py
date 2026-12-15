@@ -1,7 +1,7 @@
 """Ponto de entrada da API.
 
-Rodar com:  uvicorn app.main:app --reload ou python -m uvicorn app.main:app --reload
-Documentação Swagger: http://127.0.0.1:8000/docs
+Rodar local: uvicorn app.main:app --reload
+Documentação interativa: http://127.0.0.1:8000/
 """
 from contextlib import asynccontextmanager
 
@@ -17,10 +17,9 @@ async def lifespan(app: FastAPI):
     try:
         servico.carregar()
     except FileNotFoundError:
-        print("AVISO: models/modelo_churn.joblib não encontrado. Rode o notebook (Fase 7).")
+        print("AVISO: models/modelo_churn.joblib não encontrado.")
     app.state.servico = servico
     yield
-    # Shutdown: libera o modelo da memória
     servico.descarregar()
 
 
@@ -29,5 +28,7 @@ app = FastAPI(
     description="Recebe dados de um cliente de telecom e prevê se ele tende a cancelar.",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
 )
 app.include_router(router)
