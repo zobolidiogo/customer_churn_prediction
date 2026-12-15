@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API de Previsão de Churn — Documentação & Playground</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f242c;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --yellow: #d29922;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .method {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .method.get { background: rgba(63, 185, 80, 0.15); color: var(--green); border: 1px solid rgba(63, 185, 80, 0.4); }
+    .method.post { background: rgba(88, 166, 255, 0.15); color: var(--accent); border: 1px solid rgba(88, 166, 255, 0.4); }
+
+    .path { font-family: var(--mono); font-size: 1.05rem; font-weight: 600; }
+    .desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 1rem; }
+
+    .btn-group {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+
+    button.primary {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+    button.primary:hover { opacity: 0.9; }
+
+    button.preset-churn { border-left: 3px solid var(--red); }
+    button.preset-stay { border-left: 3px solid var(--green); }
+    button.preset-mid { border-left: 3px solid var(--yellow); }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 290px;
+      background: var(--bg);
+      color: #a5d6ff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+
+    .terminal-box {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #c9d1d9;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      background: var(--surface);
+    }
+
+    .result-box {
+      margin-top: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: none;
+    }
+    .result-box.visible { display: block; }
+
+    .result-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill {
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+    .pill.cancela { background: rgba(248, 81, 73, 0.18); color: var(--red); border: 1px solid var(--red); }
+    .pill.permanece { background: rgba(63, 185, 80, 0.18); color: var(--green); border: 1px solid var(--green); }
+    .pill.erro { background: rgba(210, 153, 34, 0.18); color: var(--yellow); border: 1px solid var(--yellow); }
+
+    pre {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      color: #e6edf3;
+    }
+
+    details {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); }
+    td code {
+      background: var(--surface-2);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>API de Previsão de Churn (Telecom)</h1>
+        <p class="subtitle">Inferência em tempo real com Scikit-Learn (Random Forest) + FastAPI</p>
+      </div>
+      <div class="badges" id="metrics-badges">
+        <span class="badge">v1.0.0</span>
+        <span class="badge">Random Forest</span>
+      </div>
+    </header>
+
+    <!-- GET /health -->
+    <section class="card">
+      <div class="endpoint-header">
+        <span class="method get">GET</span>
+        <span class="path">/health</span>
+      </div>
+      <p class="desc">Verifica se a API está online e se o arquivo <code>modelo_churn.joblib</code> está carregado na memória RAM.</p>
+
+      <div class="btn-group">
+        <button class="primary" onclick="testHealth()">Testar GET /health</button>
+      </div>
+
+      <label>Comando para Terminal (Linux / macOS / Windows)</label>
+      <div class="terminal-box">
+        <button class="copy-btn" onclick="copyText('curl-health', this)">Copiar</button>
+        <code id="curl-health"></code>
+      </div>
+
+      <div class="result-box" id="health-result">
+        <pre id="health-output"></pre>
+      </div>
+    </section>
+
+    <!-- POST /predict -->
+    <section class="card">
+      <div class="endpoint-header">
+        <span class="method post">POST</span>
+        <span class="path">/predict</span>
+      </div>
+      <p class="desc">Envia os 19 atributos de um cliente e retorna a previsão (<code>0</code> = permanece, <code>1</code> = cancela) e a probabilidade estimada.</p>
+
+      <label>1. Escolha um cenário pronto ou edite o JSON livremente</label>
+      <div class="btn-group">
+        <button class="preset-churn" onclick="loadPreset('churn')">Perfil Alto Risco (Cancela)</button>
+        <button class="preset-stay" onclick="loadPreset('stay')">Perfil Baixo Risco (Permanece)</button>
+        <button class="preset-mid" onclick="loadPreset('mid')">Perfil Intermediário</button>
+      </div>
+
+      <label for="json-input">2. Payload JSON da Requisição</label>
+      <textarea id="json-input" spellcheck="false" oninput="updateCurlPredict()"></textarea>
+
+      <div class="btn-group" style="margin-top: 1rem;">
+        <button class="primary" onclick="testPredict()">Enviar POST /predict</button>
+        <button onclick="formatJson()">Formatar JSON</button>
+      </div>
+
+      <div class="result-box" id="predict-result">
+        <div class="result-banner">
+          <span class="pill" id="predict-pill"></span>
+          <span id="predict-prob" style="font-family: var(--mono); font-size: 0.92rem;"></span>
+        </div>
+        <pre id="predict-output"></pre>
+      </div>
+
+      <label style="margin-top: 1.25rem;">Comando cURL equivalente (atualizado automaticamente)</label>
+      <div class="terminal-box">
+        <button class="copy-btn" onclick="copyText('curl-predict', this)">Copiar</button>
+        <code id="curl-predict"></code>
+      </div>
+
+      <details>
+        <summary>Ver valores aceitos pelo contrato (schemas.py)</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>Campo</th>
+              <th>Tipo / Valores Permitidos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>genero</code></td><td><code>"Male"</code> | <code>"Female"</code></td></tr>
+            <tr><td><code>idoso</code></td><td><code>0</code> ou <code>1</code></td></tr>
+            <tr><td><code>tem_parceiro</code>, <code>tem_dependentes</code>, <code>servico_telefone</code>, <code>fatura_digital</code></td><td><code>"Yes"</code> | <code>"No"</code></td></tr>
+            <tr><td><code>meses_contrato</code></td><td>Número entre <code>0</code> e <code>120</code></td></tr>
+            <tr><td><code>linhas_multiplas</code></td><td><code>"Yes"</code> | <code>"No"</code> | <code>"No phone service"</code></td></tr>
+            <tr><td><code>servico_internet</code></td><td><code>"DSL"</code> | <code>"Fiber optic"</code> | <code>"No"</code></td></tr>
+            <tr><td><code>seguranca_online</code>, <code>backup_online</code>, <code>protecao_dispositivo</code>, <code>suporte_tecnico</code>, <code>streaming_tv</code>, <code>streaming_filmes</code></td><td><code>"Yes"</code> | <code>"No"</code> | <code>"No internet service"</code></td></tr>
+            <tr><td><code>tipo_contrato</code></td><td><code>"Month-to-month"</code> | <code>"One year"</code> | <code>"Two year"</code></td></tr>
+            <tr><td><code>metodo_pagamento</code></td><td><code>"Electronic check"</code> | <code>"Mailed check"</code> | <code>"Bank transfer (automatic)"</code> | <code>"Credit card (automatic)"</code></td></tr>
+            <tr><td><code>valor_mensal</code></td><td>Número &gt; <code>0</code> e &le; <code>500</code></td></tr>
+            <tr><td><code>valor_total</code></td><td>Número &ge; <code>0</code> e &le; <code>20000</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const BASE_URL = window.location.origin;
+
+    const PRESETS = {
+      churn: {
+        genero: "Female",
+        idoso: 1,
+        tem_parceiro: "No",
+        tem_dependentes: "No",
+        meses_contrato: 1,
+        servico_telefone: "Yes",
+        linhas_multiplas: "Yes",
+        servico_internet: "Fiber optic",
+        seguranca_online: "No",
+        backup_online: "No",
+        protecao_dispositivo: "No",
+        suporte_tecnico: "No",
+        streaming_tv: "Yes",
+        streaming_filmes: "Yes",
+        tipo_contrato: "Month-to-month",
+        fatura_digital: "Yes",
+        metodo_pagamento: "Electronic check",
+        valor_mensal: 99.65,
+        valor_total: 99.65
+      },
+      stay: {
+        genero: "Male",
+        idoso: 0,
+        tem_parceiro: "Yes",
+        tem_dependentes: "Yes",
+        meses_contrato: 68,
+        servico_telefone: "Yes",
+        linhas_multiplas: "Yes",
+        servico_internet: "DSL",
+        seguranca_online: "Yes",
+        backup_online: "Yes",
+        protecao_dispositivo: "Yes",
+        suporte_tecnico: "Yes",
+        streaming_tv: "No",
+        streaming_filmes: "No",
+        tipo_contrato: "Two year",
+        fatura_digital: "No",
+        metodo_pagamento: "Credit card (automatic)",
+        valor_mensal: 64.50,
+        valor_total: 4386.00
+      },
+      mid: {
+        genero: "Female",
+        idoso: 0,
+        tem_parceiro: "Yes",
+        tem_dependentes: "No",
+        meses_contrato: 14,
+        servico_telefone: "Yes",
+        linhas_multiplas: "No",
+        servico_internet: "Fiber optic",
+        seguranca_online: "Yes",
+        backup_online: "No",
+        protecao_dispositivo: "No",
+        suporte_tecnico: "No",
+        streaming_tv: "No",
+        streaming_filmes: "No",
+        tipo_contrato: "One year",
+        fatura_digital: "Yes",
+        metodo_pagamento: "Bank transfer (automatic)",
+        valor_mensal: 75.20,
+        valor_total: 1052.80
+      }
+    };
+
+    function loadPreset(type) {
+      document.getElementById("json-input").value = JSON.stringify(PRESETS[type], null, 2);
+      updateCurlPredict();
+    }
+
+    function formatJson() {
+      const textarea = document.getElementById("json-input");
+      try {
+        const parsed = JSON.parse(textarea.value);
+        textarea.value = JSON.stringify(parsed, null, 2);
+        updateCurlPredict();
+      } catch (e) {
+        alert("JSON inválido: " + e.message);
+      }
+    }
+
+    function updateCurlPredict() {
+      const raw = document.getElementById("json-input").value.trim();
+      let compact = raw;
+      try {
+        compact = JSON.stringify(JSON.parse(raw));
+      } catch (_) {}
+      document.getElementById("curl-predict").textContent =
+        `curl -X POST "${BASE_URL}/predict" -H "Content-Type: application/json" -d '${compact}'`;
+    }
+
+    async function testHealth() {
+      const box = document.getElementById("health-result");
+      const out = document.getElementById("health-output");
+      box.classList.add("visible");
+      out.textContent = "Consultando /health...";
+      try {
+        const res = await fetch(`${BASE_URL}/health`);
+        const data = await res.json();
+        out.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "Erro na requisição: " + err.message;
+      }
+    }
+
+    async function testPredict() {
+      const box = document.getElementById("predict-result");
+      const pill = document.getElementById("predict-pill");
+      const prob = document.getElementById("predict-prob");
+      const out = document.getElementById("predict-output");
+      const raw = document.getElementById("json-input").value;
+
+      box.classList.add("visible");
+
+      let payload;
+      try {
+        payload = JSON.parse(raw);
+      } catch (e) {
+        pill.className = "pill erro";
+        pill.textContent = "JSON Inválido";
+        prob.textContent = "";
+        out.textContent = e.message;
+        return;
+      }
+
+      pill.className = "pill";
+      pill.textContent = "Processando...";
+      prob.textContent = "";
+      out.textContent = "";
+
+      try {
+        const res = await fetch(`${BASE_URL}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.status === 429) {
+          pill.className = "pill erro";
+          pill.textContent = "HTTP 429 — Rate Limit";
+          prob.textContent = "Muitas requisições deste IP";
+          out.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+
+        if (!res.ok) {
+          pill.className = "pill erro";
+          pill.textContent = `Erro HTTP ${res.status}`;
+          prob.textContent = "Verifique os campos enviados";
+          out.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+
+        pill.className = `pill ${data.rotulo}`;
+        pill.textContent = `Resultado: ${data.rotulo} (${data.previsao})`;
+        prob.textContent = `Probabilidade de churn: ${(data.probabilidade_cancelamento * 100).toFixed(2)}%`;
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        pill.className = "pill erro";
+        pill.textContent = "Falha de Rede";
+        out.textContent = err.message;
+      }
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text);
+      const original = btn.textContent;
+      btn.textContent = "Copiado!";
+      setTimeout(() => (btn.textContent = original), 1500);
+    }
+
+    async function loadMetrics() {
+      try {
+        const res = await fetch(`${BASE_URL}/metrics`);
+        if (!res.ok) return;
+        const m = await res.json();
+        const badges = document.getElementById("metrics-badges");
+        badges.innerHTML = `
+          <span class="badge">${m.modelo}</span>
+          <span class="badge">ROC-AUC: ${m.teste.roc_auc}</span>
+          <span class="badge">Acurácia: ${(m.teste.acuracia * 100).toFixed(1)}%</span>
+          <span class="badge">F1: ${m.teste.f1}</span>
+        `;
+      } catch (_) {}
+    }
+
+    // Inicialização
+    document.getElementById("curl-health").textContent = `curl -X GET "${BASE_URL}/health"`;
+    loadPreset("churn");
+    loadMetrics();
+  </script>
+</body>
+</html>
